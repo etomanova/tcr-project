@@ -1,4 +1,7 @@
 *.pt
-data/stcrdab/
+data/stcrdab/fasta
+data/stcrdab/imgt
+data/stcrdab/raw
 ANARCI/
-archive/
+.log
+__pycache__/

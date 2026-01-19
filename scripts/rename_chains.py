@@ -40,7 +40,6 @@ def rename_chains(structure, alpha_chain_id, beta_chain_id, target_chain_ids):
     new_model = Model.Model(0)
     new_structure.add(new_model)
     
-    # Track which chains we've processed
     processed_chains = set()
     
     # Process chains in order: H (beta), L (alpha), T (targets)
@@ -93,7 +92,7 @@ def rename_chains(structure, alpha_chain_id, beta_chain_id, target_chain_ids):
                     if chain.id == target_id:
                         chain_start = residue_counter
                         for residue in chain:
-                            # Skip heteroatoms (water, ligands, etc.)
+                            # Skip heteroatoms 
                             if residue.id[0] != ' ':
                                 continue
                             
@@ -141,7 +140,6 @@ This renames:
     
     args = parser.parse_args()
     
-    # Validate input
     if not args.input_pdb.exists():
         print(f"Error: Input file not found: {args.input_pdb}")
         sys.exit(1)
@@ -150,7 +148,6 @@ This renames:
         print("Error: At least one of --alpha, --beta, or --target must be specified")
         sys.exit(1)
     
-    # Parse target chains
     target_chains = []
     if args.target:
         target_chains = [c.strip() for c in args.target.split(',')]
@@ -164,16 +161,13 @@ This renames:
     if target_chains:
         print(f"  Target: {', '.join(target_chains)} -> T (renumbered)")
     
-    # Parse structure
     print(f"\nParsing PDB file...")
     pdb_parser = PDBParser(QUIET=True)
     structure = pdb_parser.get_structure('input', args.input_pdb)
     
-    # Get available chains
     available_chains = [c.id for model in structure for c in model]
     print(f"Available chains: {available_chains}")
     
-    # Validate requested chains exist
     requested_chains = []
     if args.alpha:
         requested_chains.append(args.alpha)
@@ -191,19 +185,17 @@ This renames:
         structure, args.alpha, args.beta, target_chains
     )
     
-    # Determine output file
     if args.output:
         output_file = args.output
     else:
         output_file = args.input_pdb.parent / f"{args.input_pdb.stem}_renamed.pdb"
     
-    # Write output
     print(f"\nWriting output to: {output_file}")
     io = PDBIO()
     io.set_structure(renamed_structure)
     io.save(str(output_file))
     
-    print(f"✓ Successfully renamed {len(processed)} chains")
+    print(f"Successfully renamed {len(processed)} chains")
 
 
 if __name__ == "__main__":

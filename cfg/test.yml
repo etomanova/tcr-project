@@ -1,6 +1,0 @@
-rfdiff:
-  framework_pdb: "data/tcr/af3/renumbered/2f53_hlt.pdb"
-  target_pdb: "data/tcr/af3/renumbered/2f53_hlt_target.pdb"
-  hotspot_res: "[T3,T4,T5,T58,T62,T65,T66,T69,T151,T154,T155,T158]"
-proteinmpnn:
-  

@@ -22,7 +22,6 @@ def main(args: argparse.Namespace):
         os.makedirs(args.output_dir, exist_ok=True)
 
 
-    # Load the .npz file
     probs = np.load(args.probs)
     results_dict = {}
     keys = probs.files
@@ -76,6 +75,7 @@ def main(args: argparse.Namespace):
     for res in probs["S"]:
         argmax_seq += "".join([MPNN_ALPHABET[r] for r in res[:127 - starting_position+1]])
     results_dict['argmax_seq'] = argmax_seq
+
     print("\nTrue sequence:")
     print("Argmax sequence:")
     print("Donor true sequence:")
@@ -85,6 +85,7 @@ def main(args: argparse.Namespace):
 
     perplexity_total, perplexity_argmax_total = perplexity(probs_dict["log_probs"][0][:(len(true_sequence)-starting_position+1),:], true_sequence[starting_position-1:], argmax_seq[starting_position-1:], start_pos=1)
     print(f"\nTotal perplexity: {perplexity_total}")
+
     results_dict['total_perplexity'] = perplexity_total
     results_dict['total_perplexity_argmax'] = perplexity_argmax_total
 
@@ -145,9 +146,11 @@ def perplexity(log_probs, true_sequence, argmax_seq, start_pos=1, end_pos=127, c
         any((start) <= pos <= end for start, end in cdr_rgs) and char != 'X' and argmax_char != 'X'
         for pos, char, argmax_char in zip(positions, true_sequence[start_pos-1:], argmax_seq)
     ])
+
     print("".join([str(int(m)) for m in mask]))
     print(argmax_seq)
     print(true_sequence[start_pos-1:])
+
     true_idx = np.array([alphabet.index(aa) for aa in true_sequence[start_pos-1:]])
     log_probs_true = log_probs[np.arange(len(true_idx)), true_idx]
     log_probs_cdr = log_probs_true[mask]
@@ -157,6 +160,7 @@ def perplexity(log_probs, true_sequence, argmax_seq, start_pos=1, end_pos=127, c
     argmax_idx = np.array([alphabet.index(aa) for aa in argmax_seq[start_pos-1:]])
     log_probs_argmax = log_probs[np.arange(len(argmax_idx)), argmax_idx][mask]
     perplexity_argmax = np.exp(-np.mean(log_probs_argmax))
+    
     return perplexity, perplexity_argmax
 
 if __name__ == "__main__":

@@ -27,20 +27,17 @@ CDR_RANGES = [(27, 38), (56, 65), (105, 117)]
 
 
 def make_resi_selection(ranges):
-    """Convert list of (start, end) tuples to PyMOL resi selection string."""
     parts = [f"resi {start}-{end}" for start, end in ranges]
     return "(" + " or ".join(parts) + ")"
 
 
 def get_ca_residue_numbers(selection):
-    """Get a set of residue numbers for CA atoms in a selection."""
     stored_resi = []
     cmd.iterate(f"{selection} and name CA", "stored_resi.append(resi)", space={'stored_resi': stored_resi})
     return set(int(r) for r in stored_resi if r.lstrip('-').isdigit())
 
 
 def make_common_resi_selection(resi_set):
-    """Create a PyMOL selection string from a set of residue numbers."""
     if not resi_set:
         return None
     resi_list = sorted(resi_set)
@@ -108,11 +105,9 @@ def calculate_dtp_rmsd(design_pdb, prediction_pdb, design_alpha, design_beta, pr
     # Clear any existing objects
     cmd.delete("all")
     
-    # Load structures
     cmd.load(design_pdb, "design")
     cmd.load(prediction_pdb, "prediction")
     
-    # Build selection strings
     fw_sel = make_resi_selection(FW_RANGES)
     cdr_sel = make_resi_selection(CDR_RANGES)
     
@@ -123,7 +118,6 @@ def calculate_dtp_rmsd(design_pdb, prediction_pdb, design_alpha, design_beta, pr
     print("Strategy 1: Align on ALPHA chain framework")
     print("="*60)
     
-    # Create temporary objects with unified chain names for alignment
     cmd.create("design_alpha_tmp", f"design and chain {design_alpha}")
     cmd.alter("design_alpha_tmp", "chain='X'")
     cmd.create("pred_alpha_tmp", f"prediction and chain {pred_alpha}")
@@ -150,7 +144,6 @@ def calculate_dtp_rmsd(design_pdb, prediction_pdb, design_alpha, design_beta, pr
             )
             print(f"Alignment RMSD (alpha FW): {align_result[0]:.3f} Å")
             
-            # Apply the same transformation to the full prediction structure
             cmd.matrix_copy("pred_alpha_tmp", "prediction")
             
             # Alpha chain CDR RMSD
@@ -191,7 +184,6 @@ def calculate_dtp_rmsd(design_pdb, prediction_pdb, design_alpha, design_beta, pr
                 "beta_cdr_n_residues": beta_n
             }
             
-            # Clean up temporary objects
             cmd.delete("design_alpha_cdr")
             cmd.delete("pred_alpha_cdr")
             cmd.delete("design_beta_cdr")
@@ -315,8 +307,7 @@ def calculate_dtp_rmsd(design_pdb, prediction_pdb, design_alpha, design_beta, pr
     cmd.load(design_pdb, "design_s3")
     cmd.load(prediction_pdb, "prediction_s3")
     
-    # Create combined objects with unified chain names
-    # Alpha as chain A, Beta as chain B
+
     cmd.create("design_both_tmp", f"design_s3 and (chain {design_alpha} or chain {design_beta})")
     cmd.alter(f"design_both_tmp and chain {design_alpha}", "chain='A'")
     cmd.alter(f"design_both_tmp and chain {design_beta}", "chain='B'")
@@ -382,7 +373,6 @@ def calculate_dtp_rmsd(design_pdb, prediction_pdb, design_alpha, design_beta, pr
                 "beta_cdr_n_residues": 0
             }
     
-    # Clean up
     cmd.delete("all")
     
     return results
@@ -485,14 +475,12 @@ def main():
     
     args = parser.parse_args()
     
-    # Parse chain IDs
     design_alpha, design_beta = args.design_chains.split(",")
     pred_alpha, pred_beta = args.pred_chains.split(",")
     
     # Initialize PyMOL in command-line mode (no GUI)
     pymol.finish_launching(['pymol', '-c', '-q'])
     
-    # Calculate RMSD
     results = calculate_dtp_rmsd(
         args.design,
         args.prediction,
@@ -502,10 +490,8 @@ def main():
         pred_beta.strip()
     )
     
-    # Print summary
     print_summary(results)
     
-    # Save to CSV if requested
     if args.save_results:
         save_to_csv(results, args.name, args.output_dir, args.csv_file)
 

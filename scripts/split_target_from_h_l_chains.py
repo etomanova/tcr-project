@@ -33,10 +33,7 @@ def split_pdb_file(input_file):
         for line_num, line in enumerate(f, 1):
             line = line.rstrip('\n')
 
-            # Identify record type and chain ID using fixed PDB columns.
-            # PDB fixed-width columns (1-based):
-            # - Record name at cols 1-6 (e.g., ATOM , HETATM, ANISOU, TER)
-            # - Chain identifier at col 22
+
             record_name = line[0:6]
             chain_id = line[21:22] if len(line) >= 22 else ''
 
@@ -46,16 +43,13 @@ def split_pdb_file(input_file):
                 else:
                     remaining_content.append(line)
             else:
-                # Keep non-coordinate records (REMARKs, headers, etc.) with H/L
                 remaining_content.append(line)
     
-    # Write T chain atoms to separate file
     print(f"Writing {len(t_atoms)} T chain atoms to {t_chain_file}")
     with open(t_chain_file, 'w') as f:
         for atom_line in t_atoms:
             f.write(atom_line + '\n')
     
-    # Write remaining content (H/L chains + remarks) to separate file
     print(f"Writing remaining content to {remaining_file}")
     with open(remaining_file, 'w') as f:
         for line in remaining_content:
@@ -68,8 +62,6 @@ def split_pdb_file(input_file):
     return t_chain_file, remaining_file
 
 def main():
-    """Main function to handle command line arguments."""
-    
     if len(sys.argv) != 2:
         print("Usage: python split_target_from_h_l_chains.py <input_pdb_file>")
         print("Example: python split_target_from_h_l_chains.py 3mv9_hlt.pdb")

@@ -21,7 +21,6 @@ from Bio.PDB.Residue import Residue
 import warnings
 from Bio import BiopythonWarning
 
-# Suppress PDB warnings
 warnings.simplefilter('ignore', BiopythonWarning)
 
 
@@ -34,7 +33,7 @@ def get_chain_sequence(chain) -> List[Tuple[str, Tuple]]:
     """
     residues = []
     for residue in chain:
-        # Skip water and heteroatoms (only keep standard residues)
+        # Skip water and heteroatoms 
         if residue.id[0] != ' ':
             continue
         residues.append((residue.resname, residue.id))
@@ -64,10 +63,8 @@ def align_sequences(orig_seq: List[Tuple[str, Tuple]],
     best_hybrid_offset = 0
     best_orig_offset = 0
     
-    # Try different offsets in both sequences
     # Hybrid may have extra N-terminal residues
     max_hybrid_offset = min(20, len(hybrid_names))
-    # Original may also have different starting points
     max_orig_offset = min(20, len(orig_names))
     
     for hybrid_offset in range(max_hybrid_offset):
@@ -75,7 +72,7 @@ def align_sequences(orig_seq: List[Tuple[str, Tuple]],
             matches = 0
             match_length = min(len(hybrid_names) - hybrid_offset, len(orig_names) - orig_offset)
             
-            if match_length < 5:  # Need at least 5 residues to match
+            if match_length < 5:  
                 continue
             
             for i in range(match_length):
@@ -87,7 +84,6 @@ def align_sequences(orig_seq: List[Tuple[str, Tuple]],
                 best_hybrid_offset = hybrid_offset
                 best_orig_offset = orig_offset
     
-    # Calculate match percentage
     match_length = min(len(hybrid_names) - best_hybrid_offset, len(orig_names) - best_orig_offset)
     
     if match_length > 0 and best_score >= 0.8 * match_length:
@@ -98,7 +94,6 @@ def align_sequences(orig_seq: List[Tuple[str, Tuple]],
             orig_idx = best_orig_offset + i
             
             if hybrid_idx < len(hybrid_seq) and orig_idx < len(orig_seq):
-                # Only map if residue names match
                 if hybrid_seq[hybrid_idx][0] == orig_seq[orig_idx][0]:
                     hybrid_res_id = hybrid_seq[hybrid_idx][1]
                     orig_res_id = orig_seq[orig_idx][1]
@@ -152,15 +147,12 @@ def renumber_structure(hybrid_structure: Structure.Structure,
                 if old_res_id[1] in chain_mappings[hybrid_chain_id]:
                     new_res_id = chain_mappings[hybrid_chain_id][old_res_id[1]]
                     
-                    # Skip if we already added this residue ID
                     if new_res_id in added_residues:
                         skipped += 1
                         continue
                     
-                    # Create new residue with updated ID
                     new_residue = Residue(new_res_id, residue.resname, residue.segid)
                     
-                    # Copy all atoms
                     for atom in residue:
                         new_residue.add(atom.copy())
                     
@@ -219,7 +211,6 @@ This means:
     
     args = parser.parse_args()
     
-    # Validate input files
     if not args.af3_hybrid.exists():
         print(f"Error: AF3 hybrid file not found: {args.af3_hybrid}")
         sys.exit(1)
@@ -230,7 +221,6 @@ This means:
         print(f"Error: Alpha donor PDB file not found: {args.alpha_donor_pdb}")
         sys.exit(1)
     
-    # Parse chain ID mappings
     new_fw_chains = [c.strip() for c in args.new_fw_chain_ids.split(',')]
     orig_fw_chains = [c.strip() for c in args.orig_fw_chain_ids.split(',')]
     
@@ -238,8 +228,6 @@ This means:
         print("Error: new_fw_chain_ids and orig_fw_chain_ids must have the same number of elements")
         sys.exit(1)
     
-    # Build mapping dictionaries
-    # hybrid_chain_id -> (source_pdb, orig_chain_id)
     chain_source = {}
     for new_id, orig_id in zip(new_fw_chains, orig_fw_chains):
         chain_source[new_id] = ('framework', orig_id)
@@ -249,7 +237,6 @@ This means:
     for hybrid_id, (source, orig_id) in chain_source.items():
         print(f"  Hybrid {hybrid_id} -> {source} chain {orig_id}")
     
-    # Parse structures
     print("\nParsing hybrid CIF file...")
     cif_parser = MMCIFParser(QUIET=True)
     hybrid_structure = cif_parser.get_structure('hybrid', args.af3_hybrid)
@@ -261,7 +248,6 @@ This means:
     print("Parsing alpha donor PDB file...")
     alpha_structure = pdb_parser.get_structure('alpha', args.alpha_donor_pdb)
     
-    # Get chains from each structure
     hybrid_chains = {c.id: c for model in hybrid_structure for c in model}
     framework_chains = {c.id: c for model in framework_structure for c in model}
     alpha_chains = {c.id: c for model in alpha_structure for c in model}
@@ -270,9 +256,8 @@ This means:
     print(f"Framework chains: {sorted(framework_chains.keys())}")
     print(f"Alpha donor chains: {sorted(alpha_chains.keys())}")
     
-    # Create mappings for each chain
-    chain_mappings = {}  # hybrid_chain_id -> {hybrid_seq_num -> orig_res_id}
-    chain_id_mappings = {}  # hybrid_chain_id -> orig_chain_id
+    chain_mappings = {}  
+    chain_id_mappings = {}  
     alignment_summary = []
     
     print("\nAligning sequences and creating mappings...")
@@ -301,40 +286,35 @@ This means:
         
         hybrid_chain = hybrid_chains[hybrid_chain_id]
         
-        # Get sequences
         hybrid_seq = get_chain_sequence(hybrid_chain)
         orig_seq = get_chain_sequence(orig_chain)
         
         print(f"  Hybrid length: {len(hybrid_seq)}")
         print(f"  Original length: {len(orig_seq)}")
         
-        # Show first few residues
         hybrid_names = ' '.join([res[0] for res in hybrid_seq[:8]])
         orig_names = ' '.join([res[0] for res in orig_seq[:8]])
         print(f"  Hybrid first 8: {hybrid_names}")
         print(f"  Original first 8: {orig_names}")
         
-        # Align sequences
         mapping = align_sequences(orig_seq, hybrid_seq)
         
         if mapping:
             chain_mappings[hybrid_chain_id] = mapping
             chain_id_mappings[hybrid_chain_id] = orig_chain_id
-            print(f"  ✓ Successfully mapped {len(mapping)} residues")
+            print(f"Successfully mapped {len(mapping)} residues")
             alignment_summary.append(f"Chain {hybrid_chain_id} -> {orig_chain_id}: {len(mapping)} residues mapped")
         else:
-            print(f"  ✗ Could not align sequences (insufficient similarity)")
+            print(f"Could not align sequences (insufficient similarity)")
             alignment_summary.append(f"Chain {hybrid_chain_id}: ALIGNMENT FAILED")
     
     if not chain_mappings:
         print("\n✗ Error: No chains could be aligned!")
         sys.exit(1)
     
-    # Renumber the structure
     print("\nRenumbering structure...")
     renumbered_structure = renumber_structure(hybrid_structure, chain_mappings, chain_id_mappings)
     
-    # Determine output file
     if args.output:
         output_file = args.output
     else:
@@ -348,7 +328,6 @@ This means:
     
     print("✓ Successfully wrote renumbered structure")
     
-    # Summary
     print("\n" + "=" * 60)
     print("SUMMARY")
     print("=" * 60)

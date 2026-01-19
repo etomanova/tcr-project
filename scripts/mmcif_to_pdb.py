@@ -21,7 +21,7 @@ def main():
     io.set_structure(structure)
     io.save(args.output)
 
-    print(f"Converted {args.input} -> {args.output}")
+    print(f"Converted {args.input} to {args.output}")
 
 
 if __name__ == "__main__":

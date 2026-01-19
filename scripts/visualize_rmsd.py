@@ -10,9 +10,6 @@ Configure the parameters in the CONFIGURATION section below before running.
 
 from pymol import cmd, stored
 
-# =============================================================================
-# CONFIGURATION - Edit these parameters before running
-# =============================================================================
 
 # File paths (use absolute paths or paths relative to PyMOL's working directory)
 DESIGN_PDB = "/home/ema/Programming/tcr/experiments/final_predictions/5euo_hybrid_with_8gon_0_imgt/backbone.pdb"
@@ -27,9 +24,6 @@ REF_BETA_CHAIN = "H"        # Beta chain in reference
 # Alignment strategy: "alpha", "beta", or "both"
 ALIGNMENT_STRATEGY = "both"
 
-# =============================================================================
-# IMGT numbering definitions
-# =============================================================================
 
 FW_RANGES = [(1, 26), (39, 55), (66, 104), (118, 128)]
 CDR_RANGES = [(27, 38), (56, 65), (105, 117)]
@@ -41,9 +35,6 @@ CDR_NAMES = {
     (105, 117): "CDR3"
 }
 
-# =============================================================================
-# Helper functions
-# =============================================================================
 
 def make_resi_selection(ranges):
     """Convert list of (start, end) tuples to PyMOL resi selection string."""
@@ -86,10 +77,6 @@ def calculate_rmsd_on_common(sel1, sel2, region_sel):
     except:
         return None, 0
 
-
-# =============================================================================
-# Main visualization function
-# =============================================================================
 
 def visualize_tcr_rmsd():
     """Main function to load, align, and visualize TCR structures."""
@@ -184,10 +171,11 @@ def visualize_tcr_rmsd():
     cmd.delete("design_beta_tmp")
     cmd.delete("ref_beta_tmp")
     
-    # ==========================================================================
-    # Visualization setup
-    # ==========================================================================
-    
+
+
+
+
+
     print("\n" + "-"*50)
     print("Setting up visualization...")
     print("-"*50)
@@ -267,9 +255,5 @@ def visualize_tcr_rmsd():
     print("  - Type 'set cartoon_transparency, 0, design_tcr' to make design opaque")
     print("="*70 + "\n")
 
-
-# =============================================================================
-# Run the visualization
-# =============================================================================
-
-visualize_tcr_rmsd()
+if __name__ == "__main__":
+    visualize_tcr_rmsd()

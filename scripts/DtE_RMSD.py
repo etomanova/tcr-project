@@ -75,7 +75,6 @@ def calculate_rmsd_on_common_residues(sel1, sel2, cdr_sel):
         if only_in_ref:
             print(f"  Note: Residues {sorted(only_in_ref)} only in reference (not in design)")
     
-    # Create selection for common residues only
     common_sel = make_common_resi_selection(common_resi)
     
     try:
@@ -316,7 +315,6 @@ def calculate_dte_rmsd(design_pdb, experimental_pdb, design_alpha, design_beta, 
     cmd.load(experimental_pdb, "experimental_s3")
     
     # Create combined objects with unified chain names
-    # Alpha as chain A, Beta as chain B
     cmd.create("design_both_tmp", f"design_s3 and (chain {design_alpha} or chain {design_beta})")
     cmd.alter(f"design_both_tmp and chain {design_alpha}", "chain='A'")
     cmd.alter(f"design_both_tmp and chain {design_beta}", "chain='B'")
@@ -489,7 +487,7 @@ def main():
     design_alpha, design_beta = args.design_chains.split(",")
     exp_alpha, exp_beta = args.pred_chains.split(",")
     
-    # Initialize PyMOL in command-line mode (no GUI)
+    # Initialize PyMOL in CLI
     pymol.finish_launching(['pymol', '-c', '-q'])
     
     # Calculate RMSD
